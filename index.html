@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Portátil u ordenador (ratón o trackpad + pantalla ancha): se abre la versión con recorrido scroll-world.
+   En el móvil (por ejemplo, al escanear el QR) se queda esta página. Añade ?clasica a la dirección para verla siempre. */
+(function () {
+  try {
+    if (/[?&]clasica\b/.test(location.search)) return;
+    var mq = window.matchMedia;
+    if (mq && mq('(hover: hover) and (pointer: fine)').matches && mq('(min-width: 1024px)').matches) {
+      location.replace('index_scroll_world.html' + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <title>Miguel Pina Gómez | Webs y automatización con IA para negocios</title>
 <meta name="description" content="Diseño páginas web modernas y rápidas y automatizo tareas con IA para comercios, peluquerías, academias y hostelería. Trato directo, sin cuotas abusivas.">
 <meta name="theme-color" content="#F9F8F6">
