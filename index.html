@@ -208,8 +208,8 @@ h3{font-size:1.2rem}
 .ejemplo-cuerpo .boton{margin-top:8px;width:100%}
 
 /* Tarjeta con foco de luz salvia que sigue al cursor y borde luminoso */
-.ejemplo{position:relative;isolation:isolate;--x:50%;--y:0%}
-.ejemplo::before,.ejemplo::after{
+.ejemplo,.maqueta{position:relative;isolation:isolate;--x:50%;--y:0%}
+.ejemplo::before,.ejemplo::after,.maqueta::before,.maqueta::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   opacity:0;transition:opacity var(--dur-normal) var(--curva-suave);
 }
@@ -228,8 +228,22 @@ h3{font-size:1.2rem}
   -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+/* Maqueta: el panel interior es opaco, así que la luz va encima y se mezcla con "multiply"
+   (tiñe de salvia sin aclarar el texto). El aro cubre justo el borde de 1 px. */
+.maqueta::before{
+  z-index:2;mix-blend-mode:multiply;
+  background:radial-gradient(22rem 17rem at var(--x) var(--y), rgba(107,144,128,.22), transparent 62%);
+}
+.maqueta::after{
+  inset:-1px;z-index:3;padding:1.5px;border-radius:21px;
+  background:radial-gradient(20rem 15rem at var(--x) var(--y), var(--salvia), rgba(107,144,128,.35) 45%, rgba(15,37,55,.06) 80%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
 @media (hover:hover) and (pointer:fine){
-  .ejemplo:hover::before,.ejemplo:hover::after{opacity:1}
+  .ejemplo:hover::before,.ejemplo:hover::after,.maqueta:hover::before,.maqueta:hover::after{opacity:1}
+  .maqueta:hover{box-shadow:0 2px 4px rgba(15,37,55,.04), 0 28px 56px -14px rgba(15,37,55,.20), 0 18px 48px -20px rgba(107,144,128,.6)}
   .ejemplo:hover{border-color:transparent;box-shadow:0 2px 4px rgba(15,37,55,.05), 0 22px 44px -12px rgba(15,37,55,.20), 0 14px 40px -18px rgba(107,144,128,.55)}
 }
 .ejemplo:has(:focus-visible)::before,.ejemplo:has(:focus-visible)::after{opacity:1}
@@ -430,7 +444,7 @@ dialog.vista::backdrop{background:rgba(15,37,55,.6)}
   .boton svg{transition:transform var(--dur-normal) var(--curva-suave)}
   .ejemplo{transition:transform var(--dur-normal) var(--curva-suave), box-shadow var(--dur-normal) var(--curva-suave), border-color var(--dur-normal)}
   .icono,.paso-num{transition:transform var(--dur-normal) var(--curva-suave), background-color var(--dur-normal), color var(--dur-normal)}
-  .maqueta{transition:transform var(--dur-lenta) var(--curva-suave), box-shadow var(--dur-lenta) var(--curva-suave)}
+  .maqueta{transition:transform var(--dur-normal) var(--curva-suave), box-shadow var(--dur-lenta) var(--curva-suave)}
 
   /* Botón flotante: llega tarde y avisa dos veces con una onda suave */
   .flotante{animation:flotante-entra .5s var(--curva-suave) 1.1s backwards;transition:transform var(--dur-normal) var(--curva-suave), box-shadow var(--dur-normal)}
@@ -448,7 +462,7 @@ dialog.vista::backdrop{background:rgba(15,37,55,.6)}
     .ejemplo:hover{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px)}
     .razones li:hover .icono,.funciones li:hover .icono{transform:translateY(-3px);background-color:#D8E6DE}
     .pasos li:hover .paso-num{transform:scale(1.08);background-color:#D8E6DE}
-    .maqueta:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(15,37,55,.04), 0 26px 56px rgba(15,37,55,.14)}
+    .maqueta:hover{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px)}
     .flotante:hover{transform:scale(1.07);box-shadow:0 8px 22px rgba(15,37,55,.28)}
   }
   /* El teclado también recibe la elevación de la tarjeta */
@@ -1011,7 +1025,7 @@ dialog.vista::backdrop{background:rgba(15,37,55,.6)}
   var conRaton = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   var sinReducir = window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches;
   if (conRaton && sinReducir) {
-    document.querySelectorAll('.ejemplo').forEach(function (tarjeta) {
+    document.querySelectorAll('.ejemplo, .maqueta').forEach(function (tarjeta) {
       var marco = 0, px = 0, py = 0;
       tarjeta.addEventListener('pointermove', function (e) {
         px = e.clientX; py = e.clientY;
